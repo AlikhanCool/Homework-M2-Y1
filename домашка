@@ -1,0 +1,39 @@
+import telebot
+import os
+from random import choices
+from settings import TG_API_TOKEN
+
+bot = telebot.TeleBot(TG_API_TOKEN)
+
+RARITY = {
+    "mem1.jpg": 10,
+    "mem2.png": 5,
+    "mem3.jpg": 1,   # редкий
+    "mem4.png": 0.3  # супер-редкий
+}
+
+@bot.message_handler(commands=['start'])
+def start_command(message):
+    text = (
+        f'привет, {message.from_user.first_name}!\n'
+        'Напиши /mem, и я отправлю тебе случайный мем'
+    )
+    bot.send_message(message.chat.id, text)
+
+
+@bot.message_handler(commands=['mem'])
+def send_mem(message):
+
+    available_files = [f for f in os.listdir("images") if f in RARITY]
+
+
+    weights = [RARITY[f] for f in available_files]
+
+
+    chosen_file = choices(available_files, weights=weights, k=1)[0]
+
+    with open(f'images/{chosen_file}', 'rb') as f:
+        bot.send_photo(message.chat.id, f)
+
+
+bot.infinity_polling()
